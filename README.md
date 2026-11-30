@@ -163,7 +163,6 @@ def ner(input_text):
         "entities": merge_tokens(output)
     }
 
-
 test = ner("My name is Sujal and I live in Chennai")
 
 print("\nDetected Entities:")
@@ -175,7 +174,6 @@ for e in test["entities"]:
         e["entity"],
         round(e["score"], 3)
     )
-
 
 gr.close_all()
 
@@ -202,8 +200,6 @@ demo = gr.Interface(
     examples=[
         "My name is Sujal and I live in Chennai",
         "Google was founded by Larry Page and Sergey Brin in California",
-        "Sundar Pichai is the CEO of Google and works in Mountain View",
-        "Elon Musk founded SpaceX and Tesla",
         "Microsoft is headquartered in Redmond, Washington"
     ]
 )
