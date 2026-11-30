@@ -29,8 +29,6 @@ Enter test sentences with people, places and organisations, and check that each 
 ### PROGRAM:
 ```python
 import sys, os, json, subprocess, importlib
-
-# Install required packages
 subprocess.check_call([
     sys.executable, "-m", "pip", "install", "-q",
     "gradio", "requests", "python-dotenv", "transformers", "torch"
@@ -42,7 +40,6 @@ import requests
 import gradio as gr
 from dotenv import load_dotenv, find_dotenv
 
-# Load environment variables
 _ = load_dotenv(find_dotenv())
 
 hf_api_key = os.environ.get("HF_API_KEY")
@@ -54,8 +51,6 @@ API_URL = os.environ.get(
 
 _local_pipe = None
 
-
-# Load local model
 def get_local_pipe():
     global _local_pipe
 
@@ -69,8 +64,6 @@ def get_local_pipe():
 
     return _local_pipe
 
-
-# Get predictions from Hugging Face API or local model
 def get_completion(inputs, parameters=None, ENDPOINT_URL=API_URL):
 
     if hf_api_key:
@@ -104,7 +97,6 @@ def get_completion(inputs, parameters=None, ENDPOINT_URL=API_URL):
             print("API failed, using local model.")
             print("Reason:", e)
 
-    # Fallback to local model
     output = get_local_pipe()(inputs)
 
     for t in output:
@@ -112,8 +104,6 @@ def get_completion(inputs, parameters=None, ENDPOINT_URL=API_URL):
 
     return output
 
-
-# Merge split tokens into complete entities
 def merge_tokens(tokens):
 
     merged_tokens = []
@@ -131,12 +121,10 @@ def merge_tokens(tokens):
 
             last_entity_type = last["entity"].replace("B-", "").replace("I-", "")
 
-            # Merge tokens belonging to the same entity
             if entity_type == last_entity_type and token["start"] <= last["end"] + 1:
 
                 word = token["word"]
 
-                # Remove ## from subword tokens
                 if word.startswith("##"):
                     last["word"] += word[2:]
                 else:
@@ -150,7 +138,6 @@ def merge_tokens(tokens):
 
                 continue
 
-        # Start a new entity
         merged_tokens.append({
             "start": token["start"],
             "end": token["end"],
@@ -161,8 +148,6 @@ def merge_tokens(tokens):
 
     return merged_tokens
 
-
-# Named Entity Recognition function
 def ner(input_text):
 
     output = get_completion(input_text)
@@ -179,7 +164,6 @@ def ner(input_text):
     }
 
 
-# Test the model
 test = ner("My name is Sujal and I live in Chennai")
 
 print("\nDetected Entities:")
@@ -193,11 +177,8 @@ for e in test["entities"]:
     )
 
 
-# Close previous Gradio instances
 gr.close_all()
 
-
-# Create Gradio interface
 demo = gr.Interface(
     fn=ner,
 
@@ -226,9 +207,6 @@ demo = gr.Interface(
         "Microsoft is headquartered in Redmond, Washington"
     ]
 )
-
-
-# Launch the application
 demo.launch()
 ```
 
